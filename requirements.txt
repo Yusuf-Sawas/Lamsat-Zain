@@ -12,4 +12,3 @@ python-multipart
 jinja2
 gradio
 spaces
-httpx
