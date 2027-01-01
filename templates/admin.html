@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030508">
+  <title>لوحة الإدارة | لمسة زين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/jpeg" href="/static/zain-logo.jpeg">
+  <link rel="stylesheet" href="/static/app.css">
+  {% if authenticated %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
+</head>
+<body class="admin-body">
+{% if not authenticated %}
+  <main class="login-shell">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><img src="/static/zain-logo.jpeg" alt="" class="holo-logo"></span><span>لمسة زين<small>منطقة الإدارة</small></span></a>
+    <form class="login-card" action="/admin/login" method="post">
+      <span class="eyebrow">دخول آمن</span><h1>أهلاً بعودتك</h1><p>أدخل كلمة مرور الإدارة للمتابعة.</p>
+      {% if config_error %}<div class="notice notice-error">{{ config_error }} أنشئ ملف .env من .env.example ثم أعد تشغيل الخادم.</div>{% endif %}
+      {% if login_error %}<div class="notice notice-error">{{ login_error }}</div>{% endif %}
+      <label for="password">كلمة المرور</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button button-primary button-full" type="submit" {% if config_error %}disabled{% endif %}>تسجيل الدخول</button>
+      <a class="back-link" href="/">العودة إلى الموقع ←</a>
+    </form>
+  </main>
+{% else %}
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><img src="/static/zain-logo.jpeg" alt="" class="holo-logo"></span><span>لمسة زين<small>لوحة التحكم</small></span></a>
+      <div class="side-label">إدارة الخدمة</div>
+      <button class="nav-item active" data-tab="map">⌖ <span>الخريطة والبحث</span></button>
+      <button class="nav-item" data-tab="subscribers">♙ <span>المشتركون</span></button>
+      <button class="nav-item" data-tab="boxes">▦ <span>علب التوزيع</span></button>
+      <button class="nav-item" data-tab="dishes">⌂ <span>الصحون الرئيسية</span></button>
+      <div class="side-label">المحتوى والمتابعة</div>
+      <button class="nav-item" data-tab="plans">◈ <span>باقات الإنترنت</span></button>
+      <button class="nav-item" data-tab="routers">▤ <span>المتجر والمعدات</span></button>
+      <button class="nav-item" data-tab="backup">⇧ <span>استيراد ونسخ احتياطي</span></button>
+      <button class="nav-item" data-tab="audit">≡ <span>سجل النشاط</span></button>
+      <div class="sidebar-bottom"><a href="/" target="_blank">عرض الموقع ↗</a><form action="/admin/logout" method="post"><button>تسجيل الخروج</button></form></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-header"><div><span class="eyebrow">لمسة زين · حلب</span><h1 id="page-title">الخريطة والبحث</h1></div><div class="admin-live"><i></i> لوحة الإدارة</div></header>
+      <div id="toast" class="toast" role="status"></div>
+      <section class="admin-panel active" id="panel-map">
+        <div class="admin-kpis" aria-label="ملخص الشبكة">
+          <article class="admin-kpi"><span>المشتركون</span><strong id="kpi-subscribers">—</strong><i>إدارة آمنة ومباشرة</i></article>
+          <article class="admin-kpi"><span>علب التوزيع</span><strong id="kpi-boxes">—</strong><i>نقاط الشبكة</i></article>
+          <article class="admin-kpi"><span>الصحون الرئيسية</span><strong id="kpi-dishes">—</strong><i>تغطية حلب</i></article>
+          <article class="admin-kpi"><span>الباقات الفعالة</span><strong id="kpi-plans">—</strong><i>جاهزة للعرض</i></article>
+        </div>
+        <div class="map-toolbar">
+          <input id="map-search" type="search" placeholder="ابحث بالاسم أو رقم الهاتف">
+          <select id="filter-dish"><option value="">كل الصحون</option></select>
+          <select id="filter-box"><option value="">كل العلب</option></select>
+          <select id="filter-status"><option value="">كل الحالات</option><option value="active">فعال</option><option value="soon">ينتهي خلال 3 أيام</option><option value="expired">منتهي</option></select>
+          <button class="button button-primary" data-create="subscribers">＋ مشترك</button>
+        </div>
+        <div class="map-legend"><span><i class="pin-green"></i> فعال</span><span><i class="pin-orange"></i> ≤ 3 أيام</span><span><i class="pin-red"></i> منتهي</span><span>انقر على الخريطة لاختيار الإحداثيات عند فتح نموذج</span></div>
+        <div id="admin-map"></div>
+        <div id="map-results" class="map-results"></div>
+      </section>
+      <section class="admin-panel" id="panel-subscribers"><div class="panel-actions"><p>إدارة بيانات المشتركين وتجديد الاشتراك.</p><button class="button button-primary" data-create="subscribers">＋ إضافة مشترك</button></div><div id="table-subscribers"></div></section>
+      <section class="admin-panel" id="panel-boxes"><div class="panel-actions"><p>ربط العلب بالصحون ومتابعة سعتها وعدد المشتركين.</p><button class="button button-primary" data-create="boxes">＋ إضافة علبة</button></div><div id="table-boxes"></div></section>
+      <section class="admin-panel" id="panel-dishes"><div class="panel-actions"><p>إدارة نقاط التغطية الرئيسية.</p><button class="button button-primary" data-create="dishes">＋ إضافة صحن</button></div><div id="table-dishes"></div></section>
+      <section class="admin-panel" id="panel-plans"><div class="panel-actions"><p>الباقات الفعالة تظهر مباشرة على واجهة الموقع.</p><button class="button button-primary" data-create="plans">＋ إضافة باقة</button></div><div id="table-plans"></div></section>
+      <section class="admin-panel" id="panel-routers"><div class="panel-actions"><p>المنتجات المتوفرة تظهر مباشرة في المتجر.</p><button class="button button-primary" data-create="routers">＋ إضافة منتج</button></div><div id="table-routers"></div></section>
+      <section class="admin-panel" id="panel-backup">
+        <div class="backup-grid"><article class="admin-card"><span class="eyebrow">استيراد جماعي</span><h2>إضافة مشتركين من ملف</h2><p>يدعم Excel بصيغة .xlsx وملفات .csv. الأعمدة المطلوبة موضحة في النموذج.</p><form id="import-form"><label>اختر الملف<input type="file" name="file" accept=".xlsx,.csv" required></label><button class="button button-primary">رفع واستيراد</button></form><div id="import-report"></div></article>
+        <article class="admin-card"><span class="eyebrow">حماية البيانات</span><h2>نسخة احتياطية كاملة</h2><p>تنزيل المشتركين والعلب والصحون والباقات والراوترات في ملف Excel متعدد الأوراق.</p><a class="button button-outline" href="/api/admin/export-backup">تنزيل نسخة احتياطية ↓</a></article></div>
+      </section>
+      <section class="admin-panel" id="panel-audit"><div class="panel-actions"><p>آخر 300 إجراء إداري مسجل.</p><button class="button button-outline" id="refresh-audit">تحديث</button></div><div id="table-audit"></div></section>
+    </main>
+  </div>
+  <dialog id="record-dialog" class="record-dialog"><form id="record-form"><div class="dialog-head"><div><span class="eyebrow" id="dialog-kicker">إدارة البيانات</span><h2 id="dialog-title">إضافة سجل</h2></div><button type="button" class="icon-button" id="dialog-close" aria-label="إغلاق">×</button></div><div id="form-fields" class="form-grid"></div><div class="dialog-actions"><button type="button" class="button button-outline" id="cancel-dialog">إلغاء</button><button class="button button-primary">حفظ البيانات</button></div></form></dialog>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="/static/admin.js" defer></script>
+{% endif %}
+</body></html>

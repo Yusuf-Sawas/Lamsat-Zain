@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+aiosqlite
+python-dotenv
+itsdangerous
+passlib[bcrypt]
+pandas
+openpyxl
+python-multipart
+jinja2
