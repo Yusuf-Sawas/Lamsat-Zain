@@ -18,14 +18,14 @@ def gpu_ping():
 with gr.Blocks() as demo:
     gr.Button("Zain").click(gpu_ping)
 
-demo.launch(server_name="0.0.0.0", server_port=7860, prevent_thread_lock=True)
+demo.launch(server_name="0.0.0.0", server_port=7860, ssr_mode=False, prevent_thread_lock=True)
 
-@demo.app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"])
-async def proxy(request: Request, path: str):
-    if path.startswith("gradio_api") or path.startswith("assets") or path.startswith("theme"):
-        return Response(status_code=404)
+@demo.app.middleware("http")
+async def forward_to_fastapi(request: Request, call_next):
+    if request.url.path.startswith("/gradio_api"):
+        return await call_next(request)
     async with httpx.AsyncClient() as client:
-        url = f"http://127.0.0{path}"
+        url = f"http://127.0.0.1:8000{request.url.path}"
         if request.url.query:
             url += f"?{request.url.query}"
         resp = await client.request(
@@ -35,7 +35,9 @@ async def proxy(request: Request, path: str):
             content=await request.body(),
             follow_redirects=False
         )
-        return Response(content=resp.content, status_code=resp.status_code, headers=dict(resp.headers))
+        excluded = {"content-encoding", "transfer-encoding", "content-length"}
+        headers = {k: v for k, v in resp.headers.items() if k.lower() not in excluded}
+        return Response(content=resp.content, status_code=resp.status_code, headers=headers)
 
 import time
 while True:
