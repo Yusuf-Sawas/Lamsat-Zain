@@ -1,3 +1,8 @@
+---
+sdk: docker
+app_port: 7860
+---
+
 # لمسة زين لخدمات الإنترنت
 
 Arabic, RTL ISP storefront and private owner dashboard built with FastAPI, async SQLAlchemy, and PostgreSQL/SQLite.
