@@ -1,6 +1,5 @@
 import gradio as gr
 import spaces
-import uvicorn
 
 from main import app
 
@@ -16,7 +15,3 @@ with gr.Blocks() as demo:
 
 
 app = gr.mount_gradio_app(app, demo, path="/gradio")
-
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=7860)
