@@ -4,13 +4,13 @@ import spaces
 from main import app
 
 
+@spaces.GPU
+def run_gpu():
+    return "ok"
+
+
 with gr.Blocks() as demo:
     output = gr.Textbox(label="GPU status")
-
-    @spaces.GPU
-    def run_gpu():
-        return "ok"
-
     gr.Button("Run GPU check").click(fn=run_gpu, outputs=output)
 
 
