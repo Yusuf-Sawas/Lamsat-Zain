@@ -2,8 +2,6 @@
 import gradio as gr
 import uvicorn
 import threading
-import httpx
-from fastapi import Request, Response
 from main import app as fastapi_app
 
 def start_api():
@@ -15,8 +13,9 @@ threading.Thread(target=start_api, daemon=True).start()
 def gpu_ping():
     return "Ready"
 
-with gr.Blocks() as demo:
-    gr.HTML("<script>window.location.replace('/zain/');</script>")
-    gr.Button("Zain").click(gpu_ping)
+with gr.Blocks(css="body, .gradio-container {margin:0 !important; padding:0 !important; max-width:100% !important;} footer {display:none !important;}") as demo:
+    gr.HTML('<iframe src="/zain" style="position:fixed; top:0; left:0; width:100vw; height:100vh; border:none; z-index:9999;"></iframe>')
+    gr.Button("Zain", visible=False).click(gpu_ping)
 
+fastapi_app.mount("/zain", fastapi_app)
 demo.launch(server_name="0.0.0.0", server_port=7860, app_kwargs={"routes": fastapi_app.routes})
